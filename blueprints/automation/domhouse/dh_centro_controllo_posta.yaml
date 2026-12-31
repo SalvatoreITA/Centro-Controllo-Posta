@@ -1,0 +1,296 @@
+blueprint:
+  name: DomHouse - Centro Controllo Posta
+  description: >
+    Avvisa quando arriva la posta nella cassetta gestita dal **Centro Controllo Posta**:
+    notifica **push** (con foto allegata), **Telegram** con foto, annuncio **Alexa** e **Google**.
+
+    Ogni canale si attiva per cassetta dagli switch del dispositivo (*Notifica push*,
+    *Notifica Alexa*, *Notifica Google*, *Foto consegna*) e rispetta la fascia oraria.
+    Gli annunci vocali partono solo con allarme disinserito e qualcuno in casa
+    (se configurati nella cassetta).
+
+    📷 **Foto**: se lo switch *Foto consegna* è attivo e la cassetta ha una telecamera,
+    la foto arriva allegata alla push e, se hai indicato un servizio Telegram, anche su
+    Telegram. Senza telecamera o con lo switch spento arriva la push normale.
+
+    ✏️ **Messaggi personalizzabili** con i segnaposto `{cassetta}`, `{conteggio}`,
+    `{totale}`, `{ora}`, `{data_ora}`.
+
+    Scegli solo i target su cui inviare. Lascia vuoto un canale per non usarlo.
+
+    ⚙️ **Versione**: 1.2.1
+
+    👨‍💻 **Sviluppatore**: Salvatore Lentini
+
+    🌐 **Sito Web**: [www.domhouse.it](https://domhouse.it)
+  domain: automation
+  author: DomHouse.it
+  source_url: https://github.com/SalvatoreITA/Centro-Controllo-Posta/blob/main/blueprints/automation/domhouse/dh_centro_controllo_posta.yaml
+  input:
+    cassette:
+      name: Cassette posta (opzionale)
+      description: Limita le notifiche a queste cassette. Lascia vuoto per tutte.
+      default: []
+      selector:
+        device:
+          integration: centro_controllo_posta
+          multiple: true
+    notify_devices:
+      name: Dispositivi notifica push (App Home Assistant)
+      description: >
+        Seleziona dalla tendina uno o più smartphone/tablet configurati con l'app Home Assistant.
+      default: []
+      selector:
+        device:
+          integration: mobile_app
+          multiple: true
+    notify_service:
+      name: Altri servizi notifica push (Opzionale / Avanzato)
+      description: >
+        Usa questo campo solo per servizi notify non legati all'app (es. gruppi notify).
+        Scrivi il nome completo (es. notify.famiglia) e premi Invio. Lascia vuoto se usi già la tendina qui sopra.
+        Per Telegram usa il campo Telegram più sotto.
+      default: []
+      selector:
+        select:
+          options: []
+          multiple: true
+          custom_value: true
+    telegram_chat_id:
+      name: Chat ID Telegram (Opzionale)
+      description: >
+        Uno o più chat ID (anche gruppi, es. -1001234567890) a cui inviare la foto tramite
+        l'integrazione ufficiale Telegram bot (azione telegram_bot.send_photo). Scrivi l'ID e premi Invio.
+        Serve Home Assistant 2026.3 o successivo.
+      default: []
+      selector:
+        select:
+          options: []
+          multiple: true
+          custom_value: true
+    telegram_service:
+      name: Servizi notifica Telegram (Opzionale / Avanzato)
+      description: >
+        In alternativa al chat ID: servizio notify Telegram (es. notify.telegram_famiglia
+        o il tuo Telegram-Custom). Scrivi il nome e premi Invio.
+        Se lasci vuoti chat ID e servizio, la foto arriva solo allegata alla push.
+      default: []
+      selector:
+        select:
+          options: []
+          multiple: true
+          custom_value: true
+    msg_title:
+      name: Titolo notifica push
+      default: "🏡  Casa"
+      selector:
+        text:
+    msg_push:
+      name: Messaggio notifica push
+      description: "Segnaposto: {cassetta} {conteggio} {totale} {ora} {data_ora}"
+      default: "📭 C'è Posta per Te! 📭"
+      selector:
+        text:
+          multiline: true
+    msg_telegram:
+      name: Didascalia foto Telegram
+      description: "Segnaposto: {cassetta} {conteggio} {totale} {ora} {data_ora}"
+      default: "📬 Posta Consegnata - {data_ora}"
+      selector:
+        text:
+          multiline: true
+    msg_voice:
+      name: Messaggio vocale Alexa / Google
+      description: "Segnaposto: {cassetta} {conteggio} {totale} {ora} {data_ora}"
+      default: "C'è Posta per Te!"
+      selector:
+        text:
+    google_tts:
+      name: Motore TTS Google
+      description: Entità TTS da usare (es. tts.google_translate_it_it). Lascia vuoto per non usare Google.
+      default: ""
+      selector:
+        entity:
+          domain: tts
+    google_players:
+      name: Media player Google
+      default: []
+      selector:
+        entity:
+          domain: media_player
+          multiple: true
+    alexa_players:
+      name: Dispositivi Alexa
+      description: Speaker Echo dell'integrazione Alexa Media Player. Lascia vuoto per non usare Alexa.
+      default: []
+      selector:
+        entity:
+          integration: alexa_media
+          domain: media_player
+          multiple: true
+
+mode: queued
+max: 10
+max_exceeded: silent
+
+trigger:
+  - platform: event
+    event_type: centro_controllo_posta_evento
+
+variables:
+  cassette: !input cassette
+  dev_push: !input notify_devices
+  svc_push: !input notify_service
+  svc_telegram: !input telegram_service
+  chat_ids_in: !input telegram_chat_id
+  msg_title_in: !input msg_title
+  msg_push_in: !input msg_push
+  msg_telegram_in: !input msg_telegram
+  msg_voice_in: !input msg_voice
+  google_tts: !input google_tts
+  google_players: !input google_players
+  alexa_players: !input alexa_players
+  ev: "{{ trigger.event.data }}"
+  # Converte i dispositivi scelti dalla tendina in servizi notify.mobile_app_...
+  dev_push_list: >-
+    {% set ns = namespace(services=[]) %}
+    {% for dev in dev_push or [] %}
+      {% set dev_name = device_attr(dev, 'name') %}
+      {% if dev_name %}
+        {% set ns.services = ns.services + ['notify.mobile_app_' ~ slugify(dev_name)] %}
+      {% endif %}
+    {% endfor %}
+    {{ ns.services }}
+  # Servizi scritti a mano, uniti a quelli della tendina senza duplicati
+  manual_push_list: >-
+    {% set ns = namespace(s=[]) %}
+    {% set src = svc_push or [] %}{% if src is string %}{% set src = src.split(',') %}{% endif %}
+    {% for s in src %}{% set s = s | trim %}
+      {% if s %}{% set ns.s = ns.s + [s if s.startswith('notify.') else 'notify.' ~ s] %}{% endif %}
+    {% endfor %}
+    {{ ns.s }}
+  push_list: "{{ (dev_push_list + manual_push_list) | unique | list }}"
+  telegram_list: >-
+    {% set ns = namespace(s=[]) %}
+    {% set src = svc_telegram or [] %}{% if src is string %}{% set src = src.split(',') %}{% endif %}
+    {% for s in src %}{% set s = s | trim %}
+      {% if s %}{% set ns.s = ns.s + [s if s.startswith('notify.') else 'notify.' ~ s] %}{% endif %}
+    {% endfor %}
+    {{ ns.s | unique | list }}
+  telegram_chat_ids: >-
+    {% set src = chat_ids_in or [] %}{% if src is string %}{% set src = src.split(',') %}{% endif %}
+    {{ src | map('string') | map('trim') | reject('eq', '') | unique | list }}
+  # Segnaposto nei messaggi personalizzati
+  m_title: >-
+    {{ (msg_title_in or '') | replace('{cassetta}', ev.cassetta | string) | replace('{conteggio}', ev.conteggio | string)
+       | replace('{totale}', ev.totale | string) | replace('{ora}', ev.ora | string) | replace('{data_ora}', ev.data_ora | string) }}
+  m_push: >-
+    {{ (msg_push_in or '') | replace('{cassetta}', ev.cassetta | string) | replace('{conteggio}', ev.conteggio | string)
+       | replace('{totale}', ev.totale | string) | replace('{ora}', ev.ora | string) | replace('{data_ora}', ev.data_ora | string) }}
+  m_telegram: >-
+    {{ (msg_telegram_in or '') | replace('{cassetta}', ev.cassetta | string) | replace('{conteggio}', ev.conteggio | string)
+       | replace('{totale}', ev.totale | string) | replace('{ora}', ev.ora | string) | replace('{data_ora}', ev.data_ora | string) }}
+  m_voice: >-
+    {{ (msg_voice_in or '') | replace('{cassetta}', ev.cassetta | string) | replace('{conteggio}', ev.conteggio | string)
+       | replace('{totale}', ev.totale | string) | replace('{ora}', ev.ora | string) | replace('{data_ora}', ev.data_ora | string) }}
+  # Foto disponibile: switch "Foto consegna" acceso + telecamera configurata
+  con_foto: "{{ ev.foto and (ev.camera or '') != '' }}"
+  push_image: "{{ '/api/camera_proxy/' ~ ev.camera if con_foto else '' }}"
+
+condition:
+  - condition: template
+    value_template: "{{ cassette | length == 0 or ev.device_id in cassette }}"
+  - condition: template
+    value_template: "{{ ev.in_fascia }}"
+
+action:
+  - parallel:
+      # ---------------- Push (con foto allegata se disponibile) ----------------
+      - if:
+          - condition: template
+            value_template: "{{ ev.notifica_push and push_list | length > 0 }}"
+        then:
+          - repeat:
+              for_each: "{{ push_list }}"
+              sequence:
+                - if:
+                    - condition: template
+                    # l'allegato foto lo capisce solo l'app Home Assistant
+                      value_template: "{{ repeat.item.startswith('notify.mobile_app_') }}"
+                  then:
+                    - action: "{{ repeat.item }}"
+                      continue_on_error: true
+                      data:
+                        title: "{{ m_title }}"
+                        message: "{{ m_push }}"
+                        data: >-
+                          {% set d = {'tag': 'posta_' ~ ev.entry_id, 'group': 'posta', 'channel': 'posta'} %}
+                          {% if push_image %}{% set d = dict(d, image=push_image) %}{% endif %}
+                          {{ d }}
+                  else:
+                    - action: "{{ repeat.item }}"
+                      continue_on_error: true
+                      data:
+                        title: "{{ m_title }}"
+                        message: "{{ m_push }}"
+
+      # ---------------- Telegram (foto con didascalia) ----------------
+      - if:
+          - condition: template
+            value_template: >
+              {{ con_foto and (ev.foto_url or '') != ''
+                 and (telegram_chat_ids | length > 0 or telegram_list | length > 0) }}
+        then:
+          # via chat ID (integrazione Telegram bot)
+          - if:
+              - condition: template
+                value_template: "{{ telegram_chat_ids | length > 0 }}"
+            then:
+              - action: telegram_bot.send_photo
+                continue_on_error: true
+                data:
+                  url: "{{ ev.foto_url }}"
+                  caption: "{{ m_telegram }}"
+                  chat_id: "{{ telegram_chat_ids }}"
+          # via servizio notify Telegram
+          - repeat:
+              for_each: "{{ telegram_list }}"
+              sequence:
+                - action: "{{ repeat.item }}"
+                  continue_on_error: true
+                  data:
+                    message: "{{ m_telegram }}"
+                    data:
+                      photo:
+                        - url: "{{ ev.foto_url }}"
+                          caption: "{{ m_telegram }}"
+
+      # ---------------- Google ----------------
+      - if:
+          - condition: template
+            value_template: >
+              {{ ev.notifica_google and ev.voce_consentita
+                 and (google_tts or '') != '' and google_players | length > 0 }}
+        then:
+          - action: tts.speak
+            continue_on_error: true
+            target:
+              entity_id: "{{ google_tts }}"
+            data:
+              media_player_entity_id: "{{ google_players }}"
+              message: "{{ m_voice }}"
+
+      # ---------------- Alexa ----------------
+      - if:
+          - condition: template
+            value_template: >
+              {{ ev.notifica_alexa and ev.voce_consentita and alexa_players | length > 0 }}
+        then:
+          - action: notify.alexa_media
+            continue_on_error: true
+            data:
+              target: "{{ alexa_players }}"
+              message: "{{ m_voice }}"
+              data:
+                type: announce
+                method: spoken
