@@ -1,0 +1,13 @@
+{
+  "domain": "centro_controllo_posta",
+  "name": "Centro Controllo Posta",
+  "codeowners": ["@SalvatoreITA"],
+  "config_flow": true,
+  "dependencies": [],
+  "documentation": "https://github.com/SalvatoreITA/Centro-Controllo-Posta",
+  "integration_type": "device",
+  "iot_class": "calculated",
+  "issue_tracker": "https://github.com/SalvatoreITA/Centro-Controllo-Posta/issues",
+  "requirements": [],
+  "version": "2.0.0"
+}
