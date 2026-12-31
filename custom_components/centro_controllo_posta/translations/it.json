@@ -1,0 +1,112 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Nuova cassetta posta",
+        "description": "Una voce per ogni cassetta. Notifiche, fascia oraria e reset li regoli poi dalle entità del dispositivo.",
+        "data": {
+          "nome": "Nome cassetta",
+          "sensore_cassetta": "Sensore cassetta posta",
+          "camera": "Telecamera (foto)",
+          "allarme": "Allarme",
+          "sensori_presenza": "Sensori presenza (PIR)"
+        },
+        "data_description": {
+          "sensore_cassetta": "Sensore porta/vibrazione della cassetta: ON = aperta.",
+          "camera": "Opzionale: telecamera da cui inviare la foto alla consegna.",
+          "allarme": "Opzionale: gli annunci vocali partono solo con allarme disinserito.",
+          "sensori_presenza": "Opzionale: gli annunci vocali partono solo se almeno uno è ON."
+        }
+      }
+    },
+    "error": {
+      "nome_vuoto": "Inserisci un nome"
+    },
+    "abort": {
+      "already_configured": "Esiste già una cassetta con questo nome"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Modifica cassetta posta",
+        "data": {
+          "sensore_cassetta": "Sensore cassetta posta",
+          "camera": "Telecamera (foto)",
+          "allarme": "Allarme",
+          "sensori_presenza": "Sensori presenza (PIR)"
+        },
+        "data_description": {
+          "sensore_cassetta": "Sensore porta/vibrazione della cassetta: ON = aperta.",
+          "camera": "Opzionale: telecamera da cui inviare la foto alla consegna.",
+          "allarme": "Opzionale: gli annunci vocali partono solo con allarme disinserito.",
+          "sensori_presenza": "Opzionale: gli annunci vocali partono solo se almeno uno è ON."
+        }
+      }
+    }
+  },
+  "entity": {
+    "switch": {
+      "notifica_push": {
+        "name": "Notifica push"
+      },
+      "notifica_alexa": {
+        "name": "Notifica Alexa"
+      },
+      "notifica_google": {
+        "name": "Notifica Google"
+      },
+      "foto": {
+        "name": "Foto consegna"
+      }
+    },
+    "time": {
+      "orario_inizio_notifiche": {
+        "name": "Inizio notifiche"
+      },
+      "orario_fine_notifiche": {
+        "name": "Fine notifiche"
+      },
+      "orario_reset": {
+        "name": "Orario reset"
+      }
+    },
+    "number": {
+      "antirimbalzo": {
+        "name": "Antirimbalzo"
+      }
+    },
+    "button": {
+      "azzera": {
+        "name": "Azzera posta"
+      }
+    },
+    "sensor": {
+      "stato": {
+        "name": "Stato cassetta",
+        "state": {
+          "aperta": "Aperta",
+          "chiusa": "Chiusa",
+          "non_disponibile": "Non disponibile"
+        }
+      },
+      "posta_ricevuta": {
+        "name": "Posta ricevuta"
+      },
+      "posta_totale": {
+        "name": "Posta totale"
+      },
+      "ultima_consegna": {
+        "name": "Ultima consegna"
+      }
+    },
+    "binary_sensor": {
+      "posta": {
+        "name": "Posta"
+      },
+      "fascia_attiva": {
+        "name": "Fascia notifiche attiva"
+      }
+    }
+  }
+}

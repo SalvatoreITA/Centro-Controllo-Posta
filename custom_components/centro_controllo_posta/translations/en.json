@@ -1,0 +1,112 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "New mailbox",
+        "description": "One entry per mailbox. Notifications, time window and reset are set later from the device entities.",
+        "data": {
+          "nome": "Mailbox name",
+          "sensore_cassetta": "Mailbox sensor",
+          "camera": "Camera (snapshot)",
+          "allarme": "Alarm panel",
+          "sensori_presenza": "Presence sensors (PIR)"
+        },
+        "data_description": {
+          "sensore_cassetta": "Door/vibration sensor of the mailbox: ON = open.",
+          "camera": "Optional: camera used for the delivery snapshot.",
+          "allarme": "Optional: voice announcements only when disarmed.",
+          "sensori_presenza": "Optional: voice announcements only if at least one is ON."
+        }
+      }
+    },
+    "error": {
+      "nome_vuoto": "Enter a name"
+    },
+    "abort": {
+      "already_configured": "A mailbox with this name already exists"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Edit mailbox",
+        "data": {
+          "sensore_cassetta": "Mailbox sensor",
+          "camera": "Camera (snapshot)",
+          "allarme": "Alarm panel",
+          "sensori_presenza": "Presence sensors (PIR)"
+        },
+        "data_description": {
+          "sensore_cassetta": "Door/vibration sensor of the mailbox: ON = open.",
+          "camera": "Optional: camera used for the delivery snapshot.",
+          "allarme": "Optional: voice announcements only when disarmed.",
+          "sensori_presenza": "Optional: voice announcements only if at least one is ON."
+        }
+      }
+    }
+  },
+  "entity": {
+    "switch": {
+      "notifica_push": {
+        "name": "Push notification"
+      },
+      "notifica_alexa": {
+        "name": "Alexa announcement"
+      },
+      "notifica_google": {
+        "name": "Google announcement"
+      },
+      "foto": {
+        "name": "Delivery snapshot"
+      }
+    },
+    "time": {
+      "orario_inizio_notifiche": {
+        "name": "Notifications start"
+      },
+      "orario_fine_notifiche": {
+        "name": "Notifications end"
+      },
+      "orario_reset": {
+        "name": "Reset time"
+      }
+    },
+    "number": {
+      "antirimbalzo": {
+        "name": "Debounce"
+      }
+    },
+    "button": {
+      "azzera": {
+        "name": "Reset mail"
+      }
+    },
+    "sensor": {
+      "stato": {
+        "name": "Mailbox status",
+        "state": {
+          "aperta": "Open",
+          "chiusa": "Closed",
+          "non_disponibile": "Unavailable"
+        }
+      },
+      "posta_ricevuta": {
+        "name": "Mail received"
+      },
+      "posta_totale": {
+        "name": "Total mail"
+      },
+      "ultima_consegna": {
+        "name": "Last delivery"
+      }
+    },
+    "binary_sensor": {
+      "posta": {
+        "name": "Mail"
+      },
+      "fascia_attiva": {
+        "name": "Notification window active"
+      }
+    }
+  }
+}
