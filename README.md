@@ -1,7 +1,7 @@
 # 📬 Centro Controllo Posta
 
 [![hacs_badge](https://img.shields.io/badge/HACS-Custom-orange.svg)](https://github.com/hacs/integration)
-[![version](https://img.shields.io/badge/version-v2.0.0-blue.svg)](https://github.com/SalvatoreITA/Centro-Controllo-Posta/releases)
+[![version](https://img.shields.io/badge/version-v2.0.1-blue.svg)](https://github.com/SalvatoreITA/Centro-Controllo-Posta/releases)
 [![license](https://img.shields.io/badge/license-MIT-yellow.svg)](LICENSE)
 [![maintainer](https://img.shields.io/badge/maintainer-Salvatore_Lentini_--_DomHouse.it-green.svg)](https://www.domhouse.it)
 
