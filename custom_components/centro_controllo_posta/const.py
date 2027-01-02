@@ -5,7 +5,7 @@ from __future__ import annotations
 from homeassistant.const import Platform
 
 DOMAIN = "centro_controllo_posta"
-VERSION = "2.0.0"
+VERSION = "2.0.1"
 MANUFACTURER = "DomHouse.it"
 MODEL = "Centro Controllo Posta"
 

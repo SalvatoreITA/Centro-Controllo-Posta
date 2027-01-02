@@ -267,8 +267,15 @@ class PostaCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         return f"{base}{pic}"
 
     def _fire_event(self, now: datetime) -> None:
-        device = dr.async_get(self.hass).async_get_device(
-            identifiers={(DOMAIN, self.entry_id)}
+        device = next(
+            (
+                d
+                for d in dr.async_entries_for_config_entry(
+                    dr.async_get(self.hass), self.entry_id
+                )
+                if (DOMAIN, self.entry_id) in d.identifiers
+            ),
+            None,
         )
         s = self.settings
         self.hass.bus.async_fire(
