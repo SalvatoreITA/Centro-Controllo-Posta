@@ -72,7 +72,7 @@ blueprint:
       name: Servizi notifica Telegram (Opzionale / Avanzato)
       description: >
         In alternativa al chat ID: servizio notify Telegram (es. notify.telegram_famiglia
-        o il tuo Telegram-Custom). Scrivi il nome e premi Invio.
+        con [Telegram Custom Notify](https://github.com/SalvatoreITA/Telegram-Custom)). Scrivi il nome e premi Invio.
         Se lasci vuoti chat ID e servizio, la foto arriva solo allegata alla push.
       default: []
       selector:
